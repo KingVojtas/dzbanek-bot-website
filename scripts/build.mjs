@@ -379,10 +379,10 @@ if (new URL(SITE_URL).pathname === '/') {
   await writeFile(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${map}\n`, 'utf8');
 }
 
-const ledgerFile = join(root, 'data', 'ledger.json');
-if (existsSync(ledgerFile)) {
+const sealedFile = join(root, 'data', 'ledger.sealed.json');
+if (existsSync(sealedFile)) {
   await mkdir(join(dist, 'data'), { recursive: true });
-  await cp(ledgerFile, join(dist, 'data', 'ledger.json'));
+  await cp(sealedFile, join(dist, 'data', 'ledger.sealed.json'));
 }
 
 await cp(join(src, 'css'), join(dist, 'css'), { recursive: true });

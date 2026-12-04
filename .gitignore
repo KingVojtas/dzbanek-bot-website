@@ -1,5 +1,6 @@
 dist/
 data/ledger.json
+data/ledger.password
 .DS_Store
 Thumbs.db
 *.log

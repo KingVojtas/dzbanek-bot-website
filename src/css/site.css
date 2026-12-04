@@ -7406,8 +7406,50 @@ html.js [data-reveal-group].is-in > * {
   font-size: 0.78rem;
 }
 
+.ledger-lock,
 .ledger-empty {
   margin-top: 1.75rem;
+}
+
+.ledger-lock {
+  max-width: 40rem;
+}
+
+.ledger-lock-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.ledger-lock input {
+  min-width: min(100%, 16rem);
+  padding: 0.7rem 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--ink-2);
+  color: inherit;
+  font: 500 1rem/1.3 var(--sans);
+}
+
+.ledger-lock button:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+@media (max-width: 760px) {
+  .ledger-lock-row {
+    display: grid;
+  }
+
+  .ledger-lock-row .btn {
+    width: 100%;
+  }
+}
+
+.ledger-lock-error {
+  margin: 0.85rem 0 0;
 }
 
 .ledger-empty p {

@@ -1,5 +1,5 @@
 <!-- title: The ledger · Dzbanek -->
-<!-- description: Who wears which kitchen rank, who opened a game room, and what everyone asks Dzbanek for. The names stay on the computer that runs the bot. -->
+<!-- description: Who wears which kitchen rank, who opened a game room, and what everyone asks Dzbanek for. The published page keeps the names sealed. -->
 <!-- page: admin -->
 <!-- scripts: admin.js -->
 
@@ -17,9 +17,21 @@
 <div data-ledger>
 <section class="section flush-top" id="totals">
   <div class="wrap">
-    <p class="note" data-i18n="admin.private">Names stay on the computer that runs Dzbanek. This page reads a ledger printed there. The copy of the site on GitHub Pages does not have that file, so the table stays empty.</p>
+    <p class="note" data-i18n="admin.private">GitHub has this book only as a sealed parcel. Type the password and it opens in this browser. The password is not stored on the site. Without the parcel, the table stays empty.</p>
     <p class="ledger-stamp" data-ledger-stamp></p>
-    <div class="menu-cards ledger-stats">
+    <form class="recipe ledger-lock" data-ledger-lock hidden>
+      <h2 class="recipe-title" data-i18n="admin.lockTitle">The ledger is sealed.</h2>
+      <p data-i18n="admin.lockLead">The names are in a sealed parcel. The password stays with you, and in this browser only while you type it.</p>
+      <div class="ledger-lock-row">
+        <label>
+          <span class="sr-only" data-i18n="admin.passwordLabel">Password</span>
+          <input type="password" name="ledger-password" data-ledger-password autocomplete="current-password" placeholder="Password" data-i18n-placeholder="admin.passwordPlaceholder" />
+        </label>
+        <button class="btn btn-clay" type="submit" data-i18n="admin.unlock">Open the ledger</button>
+      </div>
+      <p class="note ledger-lock-error" data-ledger-lock-error hidden></p>
+    </form>
+    <div class="menu-cards ledger-stats" data-ledger-stats>
       <article class="menu-card"><h3 data-i18n="admin.statPeople">People</h3><p class="ledger-num" data-stat="people">—</p></article>
       <article class="menu-card"><h3 data-i18n="admin.statRanked">Wearing a rank</h3><p class="ledger-num" data-stat="ranked">—</p></article>
       <article class="menu-card"><h3 data-i18n="admin.statAgreed">Rules open</h3><p class="ledger-num" data-stat="agreed">—</p></article>
@@ -29,7 +41,7 @@
     </div>
     <div class="recipe ledger-empty" data-ledger-empty>
       <h2 class="recipe-title" data-i18n="admin.empty">The ledger isn’t on this computer yet.</h2>
-      <p data-i18n="admin.emptyHow">From the website folder, run node scripts/export-ledger.mjs and build again. It reads the bot’s database next door, and the member list when the bot token is in the bot’s .env.</p>
+      <p data-i18n="admin.emptyHow">From the website folder, run node scripts/export-ledger.mjs, then node scripts/seal-ledger.mjs, and build again. The first reads the bot’s database next door. The second asks for a password and writes the sealed parcel. The readable file stays on this computer.</p>
     </div>
     <p class="note" data-ledger-voice hidden data-i18n="admin.voiceWait">Time on the server comes from Discord. Commands, last active, and time on the speaker come from the play log on the kitchen computer. Hours in a call start once this bot is running with the ledger. Until those logs have something, the column stays a dash.</p>
   </div>
@@ -50,7 +62,7 @@
   </div>
 </section>
 
-<section class="section" id="people">
+<section class="section" id="people" hidden>
   <div class="wrap">
     <div class="ledger-tools">
       <h2 data-i18n="admin.people">Everyone</h2>

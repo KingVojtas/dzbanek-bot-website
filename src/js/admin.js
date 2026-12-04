@@ -210,20 +210,97 @@
     if (ledger) render();
   });
 
-  const file = (document.documentElement.lang === 'cs' ? '../' : '') + 'data/ledger.json';
-  fetch(file)
-    .then((response) => {
-      if (!response.ok) throw new Error('missing');
-      return response.json();
-    })
-    .then((data) => {
-      ledger = data;
-      root.querySelector('[data-ledger-empty]')?.setAttribute('hidden', '');
-      paintTotals();
-      paintBoards();
-      render();
-    })
-    .catch(() => {
-      /* The published site has no ledger. The empty note in the page is the whole state. */
+  const base = document.documentElement.lang === 'cs' ? '../' : '';
+
+  function b64(value) {
+    const bin = atob(value);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
+  async function openParcel(parcel, password) {
+    const iter = Number(parcel.iter);
+    if (parcel.v !== 1 || parcel.kdf !== 'PBKDF2-SHA-256' || !Number.isInteger(iter) || iter < 100000 || iter > 2000000) {
+      throw new Error('parcel');
+    }
+    const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: b64(parcel.salt), iterations: iter, hash: 'SHA-256' },
+      material,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['decrypt'],
+    );
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(parcel.iv) }, key, b64(parcel.data));
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+
+  function showBook(data) {
+    ledger = data;
+    root.querySelector('[data-ledger-empty]')?.setAttribute('hidden', '');
+    root.querySelector('[data-ledger-lock]')?.setAttribute('hidden', '');
+    root.querySelector('[data-ledger-stats]')?.removeAttribute('hidden');
+    root.querySelector('#people')?.removeAttribute('hidden');
+    root.querySelector('[data-i18n="admin.private"]')?.removeAttribute('hidden');
+    paintTotals();
+    paintBoards();
+    render();
+  }
+
+  function armLock(parcel) {
+    const form = root.querySelector('[data-ledger-lock]');
+    if (!form) return;
+    root.querySelector('[data-ledger-empty]')?.setAttribute('hidden', '');
+    root.querySelector('[data-ledger-stats]')?.setAttribute('hidden', '');
+    root.querySelector('#people')?.setAttribute('hidden', '');
+    root.querySelector('[data-i18n="admin.private"]')?.setAttribute('hidden', '');
+    form.hidden = false;
+    const error = form.querySelector('[data-ledger-lock-error]');
+    const button = form.querySelector('button');
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const input = form.querySelector('[data-ledger-password]');
+      const password = input?.value ?? '';
+      if (!password || !button) return;
+      button.disabled = true;
+      const label = button.textContent;
+      button.textContent = text('admin.lockWait');
+      if (error) error.hidden = true;
+      try {
+        const data = await openParcel(parcel, password);
+        if (input) input.value = '';
+        showBook(data);
+      } catch {
+        if (error) {
+          error.hidden = false;
+          error.textContent = text('admin.lockWrong');
+        }
+        button.disabled = false;
+        button.textContent = label;
+      }
     });
+  }
+
+  async function load() {
+    try {
+      const sealed = await fetch(`${base}data/ledger.sealed.json`);
+      if (sealed.ok) {
+        const parcel = await sealed.json();
+        if (parcel && parcel.v === 1 && parcel.data) {
+          armLock(parcel);
+          return;
+        }
+      }
+    } catch {
+      /* A missing parcel falls through to a readable file on this computer. */
+    }
+    const plain = await fetch(`${base}data/ledger.json`);
+    if (!plain.ok) return;
+    showBook(await plain.json());
+  }
+
+  load().catch(() => {
+    /* No parcel and no readable file. The empty note in the page is the whole state. */
+  });
 })();
