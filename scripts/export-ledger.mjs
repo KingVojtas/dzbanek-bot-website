@@ -11,6 +11,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { assignRooms, collectText, parseVoiceCard } from './voice-card.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const botRoot = join(root, '..', 'Dzbanek-bot 2.0');
@@ -115,8 +116,11 @@ function blank(id) {
     commands: new Map(),
     buttons: new Map(),
     speakerSec: 0,
+    speakerOpen: false,
     voiceSec: 0,
     voiceOpen: false,
+    voiceChannel: null,
+    callSec: 0,
     lastMs: null,
   };
 }
@@ -152,6 +156,35 @@ async function discordGet(token, path) {
     throw new Error(`${response.status} on ${path}: ${detail.slice(0, 160)}`);
   }
   return response.json();
+}
+
+async function discordRead(token, path) {
+  const response = await fetch(`https://discord.com/api/v10${path}`, {
+    headers: { Authorization: `Bot ${token}` },
+  });
+  if (response.status === 429) {
+    const body = await response.json().catch(() => ({}));
+    const wait = Math.min(Number(body.retry_after) || 1, 10);
+    await new Promise((resolve) => setTimeout(resolve, wait * 1000));
+    return discordRead(token, path);
+  }
+  if (!response.ok) return null;
+  return response.json();
+}
+
+async function loadVoiceCard(token, channelId, messageId) {
+  if (messageId) {
+    const direct = await discordRead(token, `/channels/${channelId}/messages/${messageId}`);
+    const card = direct ? parseVoiceCard(collectText(direct).join('\n')) : null;
+    if (card) return card;
+  }
+  const list = await discordRead(token, `/channels/${channelId}/messages?limit=30`);
+  if (!Array.isArray(list)) return null;
+  for (const message of list) {
+    const card = parseVoiceCard(collectText(message).join('\n'));
+    if (card) return card;
+  }
+  return null;
 }
 
 async function discordMembers(token, guildId) {
@@ -214,7 +247,6 @@ for (const row of rows(db, present, 'PlayLog', 'SELECT guildId, requestedById, k
   if (row.kind === 'play') bump(who.commands, 'play');
   else if (row.kind === 'dedication') bump(who.commands, 'radio dedicate');
   else if (row.kind === 'find') bump(who.commands, 'find');
-  if (row.kind === 'play' || row.kind === 'dedication' || row.kind === 'find') who.speakerSec += sec;
   seen(who, at);
 }
 
@@ -265,14 +297,25 @@ for (const row of rows(db, present, 'SongReaction', 'SELECT userId, kind, create
 
 let voiceSpans = 0;
 const now = Date.now();
-for (const row of rows(db, present, 'VoiceSpan', 'SELECT userId, joinedAt, leftAt FROM VoiceSpan')) {
+const voiceColumns = present.has('VoiceSpan')
+  ? db.prepare('PRAGMA table_info("VoiceSpan")').all().map((column) => column.name)
+  : [];
+const voiceName = voiceColumns.includes('channelName') ? ', channelName' : '';
+const voiceWith = voiceColumns.includes('withBot') ? ', withBot' : '';
+for (const row of rows(db, present, 'VoiceSpan', `SELECT userId, joinedAt, leftAt${voiceName}${voiceWith} FROM VoiceSpan`)) {
   voiceSpans += 1;
   const who = person(row.userId);
   if (!who) continue;
   const start = parseTime(row.joinedAt);
   const end = row.leftAt ? parseTime(row.leftAt) : now;
-  if (start != null && end != null && end > start) who.voiceSec += Math.round((end - start) / 1000);
-  if (!row.leftAt) who.voiceOpen = true;
+  const sec = start != null && end != null && end > start ? Math.round((end - start) / 1000) : 0;
+  who.voiceSec += sec;
+  if (Number(row.withBot) === 1) who.speakerSec += sec;
+  if (!row.leftAt) {
+    who.voiceOpen = true;
+    if (row.channelName) who.voiceChannel = row.channelName;
+    if (Number(row.withBot) === 1) who.speakerOpen = true;
+  }
   seen(who, end);
 }
 
@@ -338,6 +381,31 @@ if (token) {
   }
 }
 
+let live = null;
+if (token && guild?.id && present.has('GuildSettings')) {
+  const kitchen = db
+    .prepare('SELECT kitchenChannelId AS channelId, kitchenMessageId AS messageId FROM GuildSettings WHERE guildId = ?')
+    .get(guild.id);
+  if (kitchen?.channelId) {
+    try {
+      live = await loadVoiceCard(token, kitchen.channelId, kitchen.messageId);
+    } catch (error) {
+      console.warn(`Voice board skipped: ${error.message}`);
+    }
+  }
+}
+
+let voiceMatch = { unmatched: 0, ambiguous: 0 };
+if (live) {
+  for (const who of people.values()) {
+    who.voiceOpen = false;
+    who.speakerOpen = false;
+    who.voiceChannel = null;
+    who.callSec = 0;
+  }
+  voiceMatch = assignRooms(live, [...people.values()].filter((who) => !who.bot), now);
+}
+
 const users = [...people.values()]
   .filter((who) => !who.bot)
   .map((who) => ({
@@ -351,8 +419,11 @@ const users = [...people.values()]
     commands: tally(who.commands),
     buttons: tally(who.buttons),
     speakerSec: who.speakerSec,
+    speakerOpen: Boolean(who.speakerOpen),
     voiceSec: who.voiceSec,
-    voiceOpen: who.voiceOpen,
+    voiceOpen: Boolean(who.voiceOpen),
+    voiceChannel: who.voiceChannel,
+    callSec: who.callSec || 0,
     lastAt: who.lastMs ? new Date(who.lastMs).toISOString() : null,
   }))
   .sort((a, b) => {
@@ -370,8 +441,9 @@ const ledger = {
   games: GAMES,
   coverage: {
     members: memberSource,
-    voice: voiceSpans > 0 ? 'spans' : 'none',
+    voice: voiceSpans > 0 ? 'spans' : live ? 'live' : 'none',
   },
+  rooms: voiceMatch.rooms || [],
   totals: {
     people: users.length,
     ranked: users.filter((who) => who.rank).length,
@@ -380,6 +452,10 @@ const ledger = {
     songs,
     speakerSec: sum((who) => who.speakerSec),
     voiceSec: sum((who) => who.voiceSec),
+    speakerNow: live
+      ? live.rooms.filter((room) => room.withBot).reduce((total, room) => total + room.count, 0)
+      : users.filter((who) => who.speakerOpen).length,
+    voiceNow: live ? live.people : users.filter((who) => who.voiceOpen).length,
     commands: sum((who) => who.commands.reduce((count, row) => count + row.count, 0)),
     buttons: sum((who) => who.buttons.reduce((count, row) => count + row.count, 0)),
     quiz,
@@ -393,6 +469,8 @@ const ledger = {
 
 await mkdir(dirname(outPath), { recursive: true });
 await writeFile(outPath, JSON.stringify(ledger));
+const speakerNow = ledger.totals.speakerNow;
+const voiceNow = ledger.totals.voiceNow;
 console.log(
-  `Ledger: ${users.length} people (${memberSource}), ${songs} songs, voice ${voiceSpans > 0 ? 'recorded' : 'not recorded yet'} → ${outPath}`,
+  `Ledger: ${users.length} people (${memberSource}), ${songs} songs, voice ${voiceSpans > 0 ? 'recorded' : live ? 'live' : 'not recorded yet'}, in call ${voiceNow}, on speaker ${speakerNow}, unmatched ${voiceMatch.unmatched}, ambiguous ${voiceMatch.ambiguous} → ${outPath}`,
 );

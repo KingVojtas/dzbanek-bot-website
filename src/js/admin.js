@@ -88,8 +88,8 @@
       stay: () => (Date.parse(a.joinedAt) || Infinity) - (Date.parse(b.joinedAt) || Infinity),
       commands: () => sum(a.commands) - sum(b.commands),
       seen: () => (Date.parse(a.lastAt) || 0) - (Date.parse(b.lastAt) || 0),
-      speaker: () => a.speakerSec - b.speakerSec,
-      voice: () => a.voiceSec - b.voiceSec,
+      speaker: () => (a.speakerSec || (a.speakerOpen ? a.callSec : 0) || 0) - (b.speakerSec || (b.speakerOpen ? b.callSec : 0) || 0),
+      voice: () => (a.voiceSec || a.callSec || 0) - (b.voiceSec || b.callSec || 0),
       buttons: () => sum(a.buttons) - sum(b.buttons),
     }[sortKey];
     return (pick ? pick() : 0) * dir;
@@ -104,6 +104,7 @@
     const hay = [
       person.name,
       person.rank,
+      person.voiceChannel,
       ...(person.commands || []).map((item) => item.name),
       ...(person.buttons || []).map((item) => item.name),
       ...(person.games || []),
@@ -127,8 +128,15 @@
     const body = users.length
       ? users
           .map((person) => {
-            const voice = person.voiceSec > 0 ? duration(person.voiceSec) : '—';
-            const live = person.voiceOpen ? `<i class="ledger-live">${esc(text('admin.voiceNow'))}</i>` : '';
+            const speakerTime = person.speakerSec > 0 ? duration(person.speakerSec) : person.speakerOpen && person.callSec > 0 ? duration(person.callSec) : '';
+            const speakerLive = person.speakerOpen ? `<i class="ledger-live">${esc(text(person.speakerSec > 0 ? 'admin.speakerNow' : person.callSec > 0 ? 'admin.thisCall' : 'admin.speakerNow'))}</i>` : '';
+            const speaker = `${speakerTime ? esc(speakerTime) : ''}${speakerLive}` || '—';
+            const voiceTime = person.voiceSec > 0 ? duration(person.voiceSec) : person.callSec > 0 ? duration(person.callSec) : '';
+            const voiceLive = person.voiceOpen
+              ? `<i class="ledger-live">${esc(text(person.voiceSec > 0 ? 'admin.voiceNow' : person.callSec > 0 ? 'admin.thisCall' : 'admin.voiceNow'))}</i>`
+              : '';
+            const voiceChannel = person.voiceChannel ? esc(person.voiceChannel) : '';
+            const voice = [voiceTime ? esc(voiceTime) : '', voiceChannel].filter(Boolean).join(' · ') + voiceLive || '—';
             const seenAt = person.lastAt ? when.format(new Date(person.lastAt)) : '—';
             return `<tr>
               <td data-label="${esc(labels.person)}"><span class="ledger-who">${face(person)}<span><strong>${esc(person.name)}</strong></span></span></td>
@@ -136,8 +144,8 @@
               <td data-label="${esc(labels.stay)}">${esc(stay(person.joinedAt))}</td>
               <td data-label="${esc(labels.commands)}"><span class="ledger-chips">${chips(person.commands || [], 4) || '—'}</span></td>
               <td data-label="${esc(labels.seen)}">${esc(seenAt)}</td>
-              <td data-label="${esc(labels.speaker)}">${esc(duration(person.speakerSec))}</td>
-              <td data-label="${esc(labels.voice)}">${esc(voice)}${live}</td>
+              <td data-label="${esc(labels.speaker)}">${speaker}</td>
+              <td data-label="${esc(labels.voice)}">${voice}</td>
               <td data-label="${esc(labels.buttons)}"><span class="ledger-chips">${chips(person.buttons || [], 5) || '—'}</span></td>
             </tr>`;
           })
@@ -161,9 +169,11 @@
       ranked: number.format(totals.ranked || 0),
       agreed: number.format(totals.agreed || 0),
       games: number.format(totals.gameDoors || 0),
-      speaker: duration(totals.speakerSec || 0),
-      voice: totals.voiceSec > 0 ? duration(totals.voiceSec) : '—',
+      speaker: totals.speakerSec > 0 ? duration(totals.speakerSec) : totals.speakerNow > 0 ? number.format(totals.speakerNow) : '—',
+      voice: totals.voiceSec > 0 ? duration(totals.voiceSec) : totals.voiceNow > 0 ? number.format(totals.voiceNow) : '—',
     };
+    paintNote('speaker', totals.speakerSec || 0, totals.speakerNow || 0);
+    paintNote('voice', totals.voiceSec || 0, totals.voiceNow || 0);
     for (const [key, value] of Object.entries(values)) {
       const node = root.querySelector(`[data-stat="${key}"]`);
       if (node) node.textContent = value;
@@ -202,7 +212,41 @@
       .join('');
     root.querySelector('[data-ledger-boards]')?.removeAttribute('hidden');
     const voiceNote = root.querySelector('[data-ledger-voice]');
-    if (voiceNote) voiceNote.hidden = ledger.coverage?.voice === 'spans';
+    const heard = ledger.coverage?.voice === 'spans' || ledger.coverage?.voice === 'live';
+    if (voiceNote) voiceNote.hidden = heard && (ledger.totals?.commands || 0) > 0;
+    paintCalls();
+  }
+
+  function paintNote(key, sec, nowCount) {
+    const node = root.querySelector(`[data-stat-note="${key}"]`);
+    if (!node) return;
+    if (nowCount > 0 && sec > 0) node.textContent = fill('admin.nowCount', { n: number.format(nowCount) });
+    else if (nowCount > 0) node.textContent = text('admin.rightNow');
+    else node.textContent = '';
+  }
+
+  function paintCalls() {
+    const section = root.querySelector('[data-ledger-calls]');
+    const list = root.querySelector('[data-ledger-rooms]');
+    const rooms = ledger.rooms || [];
+    if (!section || !list) return;
+    if (rooms.length === 0) {
+      section.hidden = true;
+      return;
+    }
+    list.innerHTML = rooms
+      .map((room) => {
+        const names = (room.members || [])
+          .map((member) => esc(member.name))
+          .join(', ');
+        const where = room.withBot ? text('admin.withSpeaker') : room.afk ? text('admin.afkRoom') : '';
+        const clock = room.callSec > 0 ? duration(room.callSec) : text('admin.alreadyGoing');
+        const meta = [where, clock].filter(Boolean).join(' · ');
+        const count = room.count || (room.members || []).length;
+        return `<li><span class="ledger-game">${esc(room.name)}</span><b>${esc(number.format(count))}</b><small>${names || '—'}</small><i>${esc(meta)}</i></li>`;
+      })
+      .join('');
+    section.hidden = false;
   }
 
   root.querySelector('[data-ledger-search]')?.addEventListener('input', (event) => {
@@ -253,6 +297,7 @@
     if (!form) return;
     root.querySelector('[data-ledger-empty]')?.setAttribute('hidden', '');
     root.querySelector('[data-ledger-stats]')?.setAttribute('hidden', '');
+    root.querySelector('[data-ledger-calls]')?.setAttribute('hidden', '');
     root.querySelector('#people')?.setAttribute('hidden', '');
     root.querySelector('[data-i18n="admin.private"]')?.setAttribute('hidden', '');
     form.hidden = false;

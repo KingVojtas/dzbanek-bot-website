@@ -7399,6 +7399,28 @@ html.js [data-reveal-group].is-in > * {
   line-height: 1;
 }
 
+.ledger-now {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-style: italic;
+}
+
+.ledger-now:empty {
+  display: none;
+}
+
+.call-board small,
+.call-board i {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}
+
+.call-board i {
+  font-style: italic;
+  font-size: 0.82rem;
+}
+
 .ledger-stamp {
   margin: 0.75rem 0 0;
   color: var(--muted);

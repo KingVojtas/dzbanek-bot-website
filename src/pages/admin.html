@@ -36,14 +36,14 @@
       <article class="menu-card"><h3 data-i18n="admin.statRanked">Wearing a rank</h3><p class="ledger-num" data-stat="ranked">—</p></article>
       <article class="menu-card"><h3 data-i18n="admin.statAgreed">Rules open</h3><p class="ledger-num" data-stat="agreed">—</p></article>
       <article class="menu-card"><h3 data-i18n="admin.statGames">Game doors</h3><p class="ledger-num" data-stat="games">—</p></article>
-      <article class="menu-card"><h3 data-i18n="admin.statSpeaker">On the speaker</h3><p class="ledger-num" data-stat="speaker">—</p></article>
-      <article class="menu-card"><h3 data-i18n="admin.statVoice">In a call</h3><p class="ledger-num" data-stat="voice">—</p></article>
+      <article class="menu-card"><h3 data-i18n="admin.statSpeaker">On the speaker</h3><p class="ledger-num" data-stat="speaker">—</p><p class="ledger-now" data-stat-note="speaker"></p></article>
+      <article class="menu-card"><h3 data-i18n="admin.statVoice">In a call</h3><p class="ledger-num" data-stat="voice">—</p><p class="ledger-now" data-stat-note="voice"></p></article>
     </div>
     <div class="recipe ledger-empty" data-ledger-empty>
       <h2 class="recipe-title" data-i18n="admin.empty">The ledger isn’t on this computer yet.</h2>
       <p data-i18n="admin.emptyHow">From the website folder, run node scripts/export-ledger.mjs, then node scripts/seal-ledger.mjs, and build again. The first reads the bot’s database next door. The second asks for a password and writes the sealed parcel. The readable file stays on this computer.</p>
     </div>
-    <p class="note" data-ledger-voice hidden data-i18n="admin.voiceWait">Time on the server comes from Discord. Commands, last active, and time on the speaker come from the play log on the kitchen computer. Hours in a call start once this bot is running with the ledger. Until those logs have something, the column stays a dash.</p>
+    <p class="note" data-ledger-voice hidden data-i18n="admin.voiceWait">Time on the server comes from Discord. On the speaker is time in the channel where Dzbanek is playing. In a call is time in any voice channel. Both clocks start when he notices someone sit down, so a call that was already going shows who is in it, without an invented hour count. Commands come from the log on the kitchen computer. Until that log has a line, the commands column stays a dash. Last active is the last command, or the last time he saw them in a call.</p>
   </div>
 </section>
 
@@ -59,6 +59,14 @@
       <p class="note" data-i18n="admin.gamesLead">A button on the games table gives the role and opens the room. The same button puts it back. People already here when the rules went up got Member without pressing.</p>
       <ul class="game-board" data-ledger-games></ul>
     </div>
+  </div>
+</section>
+
+<section class="section" id="calls" data-ledger-calls hidden>
+  <div class="wrap">
+    <h2 data-i18n="admin.callsTitle">Calls at printing</h2>
+    <p class="note" data-i18n="admin.callsLead">Taken from Dzbanek’s voice board when this book was printed. The number is how many people were sitting there. A length appears only when he saw that call begin. Someone already in the chair is marked in the call, without an invented hour count.</p>
+    <ul class="game-board call-board" data-ledger-rooms></ul>
   </div>
 </section>
 
