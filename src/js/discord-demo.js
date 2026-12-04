@@ -72,6 +72,7 @@
     { name: 'setup idle-radio', desc: 'Fade into radio when the queue ends' },
     { name: 'setup wrapped-preview', desc: 'Kitchen Wrapped for this month so far' },
     { name: 'setup disable', args: '[feature]', desc: 'Stop posting something in this server', choices: 'features' },
+    { name: 'status', desc: 'How the computer and the bot are doing' },
     { name: 'textroom', args: '[name]', desc: 'Open a text room (admins)', free: true },
     { name: 'voiceroom', args: '[name]', desc: 'Open a voice room (admins)', free: true },
     { name: 'help', desc: 'Every command on one card' },

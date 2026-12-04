@@ -2,7 +2,7 @@
 
 Presentation site for **[Dzbanek-bot 2.0](https://github.com/KingVojtas/dzbanek-bot-2.0)**: a Discord kitchen that plays music, streams live radio from Prague and London, and posts Steam and Epic deals.
 
-The bot has no website API. This site does not show live stats, and it does not log anyone in.
+The bot has no public website API. The published site does not show live stats and does not log anyone in. `admin.html` is the kitchen ledger: it lists everyone only when `data/ledger.json` is on this computer (`node scripts/export-ledger.mjs`). That file is not committed, so GitHub Pages never carries anyone’s name.
 
 ## Project overview
 

@@ -1,0 +1,65 @@
+<!-- title: The ledger · Dzbanek -->
+<!-- description: Who wears which kitchen rank, who opened a game room, and what everyone asks Dzbanek for. The names stay on the computer that runs the bot. -->
+<!-- page: admin -->
+<!-- scripts: admin.js -->
+
+<header class="page-hero">
+  <div class="wrap">
+    <div class="title-top">
+      <p class="kicker" data-i18n="admin.kicker">Ledger</p>
+      <p class="title-tag" data-i18n="book.tagline">a cookbook for Discord</p>
+    </div>
+    <h1 data-i18n="admin.title">The kitchen ledger</h1>
+    <p class="lead" data-i18n="admin.lead">Everyone on the server, the rank Dzbanek put on them, how long they have sat here, what they ask for, and which buttons they have used. Game doors are the roles those buttons hand out.</p>
+  </div>
+</header>
+
+<div data-ledger>
+<section class="section flush-top" id="totals">
+  <div class="wrap">
+    <p class="note" data-i18n="admin.private">Names stay on the computer that runs Dzbanek. This page reads a ledger printed there. The copy of the site on GitHub Pages does not have that file, so the table stays empty.</p>
+    <p class="ledger-stamp" data-ledger-stamp></p>
+    <div class="menu-cards ledger-stats">
+      <article class="menu-card"><h3 data-i18n="admin.statPeople">People</h3><p class="ledger-num" data-stat="people">—</p></article>
+      <article class="menu-card"><h3 data-i18n="admin.statRanked">Wearing a rank</h3><p class="ledger-num" data-stat="ranked">—</p></article>
+      <article class="menu-card"><h3 data-i18n="admin.statAgreed">Rules open</h3><p class="ledger-num" data-stat="agreed">—</p></article>
+      <article class="menu-card"><h3 data-i18n="admin.statGames">Game doors</h3><p class="ledger-num" data-stat="games">—</p></article>
+      <article class="menu-card"><h3 data-i18n="admin.statSpeaker">On the speaker</h3><p class="ledger-num" data-stat="speaker">—</p></article>
+      <article class="menu-card"><h3 data-i18n="admin.statVoice">In a call</h3><p class="ledger-num" data-stat="voice">—</p></article>
+    </div>
+    <div class="recipe ledger-empty" data-ledger-empty>
+      <h2 class="recipe-title" data-i18n="admin.empty">The ledger isn’t on this computer yet.</h2>
+      <p data-i18n="admin.emptyHow">From the website folder, run node scripts/export-ledger.mjs and build again. It reads the bot’s database next door, and the member list when the bot token is in the bot’s .env.</p>
+    </div>
+    <p class="note" data-ledger-voice hidden data-i18n="admin.voiceWait">Time on the server comes from Discord. Commands, last active, and time on the speaker come from the play log on the kitchen computer. Hours in a call start once this bot is running with the ledger. Until those logs have something, the column stays a dash.</p>
+  </div>
+</section>
+
+<section class="section" id="boards" data-ledger-boards hidden>
+  <div class="wrap ledger-boards">
+    <div>
+      <h2 data-i18n="admin.ranksTitle">Who wears which rank</h2>
+      <p class="note" data-i18n="admin.ranksLead">Dzbanek checks once an hour and moves someone up the day they earn it. One rank at a time.</p>
+      <ol class="ladder ladder-board" data-ledger-ranks></ol>
+    </div>
+    <div>
+      <h2 data-i18n="admin.gamesTitle">Who opened a game</h2>
+      <p class="note" data-i18n="admin.gamesLead">A button on the games table gives the role and opens the room. The same button puts it back. People already here when the rules went up got Member without pressing.</p>
+      <ul class="game-board" data-ledger-games></ul>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="people">
+  <div class="wrap">
+    <div class="ledger-tools">
+      <h2 data-i18n="admin.people">Everyone</h2>
+      <label class="ledger-search">
+        <span class="sr-only" data-i18n="admin.searchLabel">Search people</span>
+        <input type="search" data-ledger-search placeholder="Name, rank, command…" data-i18n-placeholder="admin.search" />
+      </label>
+    </div>
+    <div class="ledger-scroll" data-ledger-table></div>
+  </div>
+</section>
+</div>

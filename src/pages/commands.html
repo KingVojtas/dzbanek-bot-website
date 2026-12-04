@@ -376,8 +376,8 @@
       </label>
     </div>
     <div class="ref-sub" data-reveal>
-      <p class="lead" data-i18n="commands.refLead">All 31 of them, grouped the way /help groups them. Search, or jump to a shelf.</p>
-      <nav class="cmd-jump" aria-label="Command groups" data-i18n-aria="commands.jump"><a href="#cmd-gMusic"><span data-i18n="commands.gMusic">Music</span> <b>8</b></a><a href="#cmd-gRadio"><span data-i18n="commands.gRadio">Radio</span> <b>5</b></a><a href="#cmd-gSteam"><span data-i18n="commands.gSteam">Steam wishlist</span> <b>3</b></a><a href="#cmd-gQuiz"><span data-i18n="commands.gQuiz">Kitchen Quiz</span> <b>2</b></a><a href="#cmd-gSetup"><span data-i18n="commands.gSetup">Kitchen & setup</span> <b>10</b></a><a href="#cmd-gRooms"><span data-i18n="commands.gRooms">Rooms</span> <b>2</b></a><a href="#cmd-gHelp"><span data-i18n="commands.gHelp">Help</span> <b>1</b></a></nav>
+      <p class="lead" data-i18n="commands.refLead">All 32 of them, grouped the way /help groups them. Search, or jump to a shelf.</p>
+      <nav class="cmd-jump" aria-label="Command groups" data-i18n-aria="commands.jump"><a href="#cmd-gMusic"><span data-i18n="commands.gMusic">Music</span> <b>8</b></a><a href="#cmd-gRadio"><span data-i18n="commands.gRadio">Radio</span> <b>5</b></a><a href="#cmd-gSteam"><span data-i18n="commands.gSteam">Steam wishlist</span> <b>3</b></a><a href="#cmd-gQuiz"><span data-i18n="commands.gQuiz">Kitchen Quiz</span> <b>2</b></a><a href="#cmd-gSetup"><span data-i18n="commands.gSetup">Kitchen & setup</span> <b>11</b></a><a href="#cmd-gRooms"><span data-i18n="commands.gRooms">Rooms</span> <b>2</b></a><a href="#cmd-gHelp"><span data-i18n="commands.gHelp">Help</span> <b>1</b></a></nav>
     </div>
     <!-- Printed like a café menu, grouped the way the bot's /help groups them.
          Commands with subcommands list each one on its own line, with its options. -->
@@ -459,12 +459,16 @@
         </article>
       </section>
       <section class="cmd-group" data-cmd-group aria-labelledby="cmd-gSetup">
-        <h3 class="cmd-group-title" id="cmd-gSetup"><span data-i18n="commands.gSetup">Kitchen & setup</span> <span class="cmd-count">10</span></h3>
+        <h3 class="cmd-group-title" id="cmd-gSetup"><span data-i18n="commands.gSetup">Kitchen & setup</span> <span class="cmd-count">11</span></h3>
         <article class="cmd-item" id="setup" data-cmd>
           <header><code class="cmd-name">/setup</code> <span class="cmd-need" data-i18n="commands.needManage">Manage Server</span><span class="cmd-dots" aria-hidden="true"></span><button type="button" class="copy" data-copy="/setup status"><svg width="16" height="16" aria-hidden="true"><use href="#i-copy" /></svg><span data-i18n="copy">Copy</span></button></header>
           <p data-i18n="commands.setup">Sets which channels get deals, welcome messages, Wishlist Radar, and the Kitchen Board. wrapped-preview shows this month’s Kitchen Wrapped so far, only to you. Needs Manage Server.</p>
           <ul class="opts"><li><code>steam</code></li><li><code>epic</code></li><li><code>welcome</code></li><li><code>goodbye</code></li><li><code>kitchen</code></li><li><code>wishlist</code></li><li><code>idle-radio</code></li><li><code>status</code></li><li><code>disable</code></li><li><code>wrapped-preview</code></li></ul>
           <a class="link-arrow" href="setup.html"><span data-i18n="nav.setup">Setup</span> <svg width="16" height="16" aria-hidden="true"><use href="#i-arrow-right" /></svg></a>
+        </article>
+        <article class="cmd-item" id="status" data-cmd>
+          <header><code class="cmd-name">/status</code> <span class="cmd-need" data-i18n="commands.needManage">Manage Server</span><span class="cmd-dots" aria-hidden="true"></span><button type="button" class="copy" data-copy="/status"><svg width="16" height="16" aria-hidden="true"><use href="#i-copy" /></svg><span data-i18n="copy">Copy</span></button></header>
+          <p data-i18n="commands.status">How the computer and the bot are doing: memory, disk, the gateway, voice connections, and which voice the DJ is using. Only you see the reply. Needs Manage Server.</p>
         </article>
       </section>
       <section class="cmd-group" data-cmd-group aria-labelledby="cmd-gRooms">

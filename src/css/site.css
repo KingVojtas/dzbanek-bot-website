@@ -7307,3 +7307,280 @@ html.js [data-reveal-group].is-in > * {
   color: var(--muted);
   font-size: 0.85rem;
 }
+
+/* ---------- ranks, rules, the games table, and the owner's ledger ---------- */
+
+.ladder {
+  list-style: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.ladder li {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  gap: 0.35rem 1rem;
+  align-items: baseline;
+  padding: 0.55rem 0 0.55rem 1rem;
+  border-left: 2px solid color-mix(in srgb, var(--clay) 55%, transparent);
+  position: relative;
+}
+
+.ladder li::before {
+  content: "";
+  position: absolute;
+  left: -0.32rem;
+  top: 0.85rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--clay);
+}
+
+.ladder-name {
+  font-family: var(--serif);
+  font-weight: 560;
+}
+
+.ladder-when,
+.ladder li small {
+  color: var(--muted);
+}
+
+.ladder-board li,
+.game-board li {
+  grid-template-columns: minmax(0, 1.4fr) auto;
+}
+
+.ladder-board li small,
+.game-board li small {
+  grid-column: 1 / -1;
+}
+
+.ladder-board b,
+.game-board b {
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  font-weight: 560;
+}
+
+.game-board {
+  list-style: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+}
+
+.game-board li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.2rem 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.rules-card .dc-embed-desc {
+  white-space: pre-line;
+}
+
+.ledger-stats {
+  margin-top: 1.5rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ledger-num {
+  margin: 0.35rem 0 0;
+  font-family: var(--serif);
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  font-weight: 560;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.ledger-stamp {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+}
+
+.ledger-empty {
+  margin-top: 1.75rem;
+}
+
+.ledger-empty p {
+  margin: 0.75rem 0 0;
+}
+
+.ledger-boards {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 2.5rem;
+}
+
+.ledger-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.ledger-tools h2 {
+  margin: 0;
+}
+
+.ledger-search input {
+  min-width: min(100%, 18rem);
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--ink-2);
+  color: inherit;
+  font: 500 0.95rem/1.3 var(--sans);
+}
+
+.ledger-scroll {
+  overflow-x: auto;
+}
+
+.ledger-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.ledger-table th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.ledger-table th button {
+  padding: 0.65rem 0.6rem 0.65rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ledger-table td {
+  padding: 0.75rem 0.8rem 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.ledger-who {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 10rem;
+}
+
+.ledger-who img,
+.ledger-letter {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+}
+
+.ledger-letter {
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--clay) 28%, var(--ink-3));
+  font-family: var(--serif);
+}
+
+.ledger-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.ledger-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--clay) 14%, transparent);
+  white-space: nowrap;
+}
+
+.ledger-chip b {
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 0.75rem;
+}
+
+.ledger-more,
+.ledger-live {
+  color: var(--muted);
+  font-style: italic;
+  font-size: 0.82rem;
+}
+
+.ledger-live {
+  display: block;
+}
+
+.ledger-blank {
+  padding: 1.25rem 0;
+  color: var(--muted);
+}
+
+@media (max-width: 900px) {
+  .ledger-boards {
+    grid-template-columns: 1fr;
+  }
+
+  .ledger-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .ledger-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .ledger-table thead {
+    display: none;
+  }
+
+  .ledger-table tr {
+    display: block;
+    padding: 0.85rem 0 0.4rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .ledger-table td {
+    display: grid;
+    grid-template-columns: 7.2rem 1fr;
+    gap: 0.35rem 0.75rem;
+    padding: 0.28rem 0;
+    border: 0;
+  }
+
+  .ledger-table td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  .ledger-blank {
+    display: block;
+    grid-template-columns: 1fr;
+  }
+
+  .ledger-blank::before {
+    content: none;
+  }
+}
